@@ -272,6 +272,28 @@ class GeohashTest extends \League\Geotools\Tests\TestCase
         $this->assertEquals($expectedNeighbors, $coordinate->getNeighbors(true));
     }
 
+    /**
+     * @dataProvider geohashesWithZeroPrefixAndExpectedNeighborProvider
+     */
+    public function testGetNeighborOfAGeohashWithAZeroPrefix($geoHash, $direction, $expectedNeighbor)
+    {
+        $coordinate = $this->geohash->decode($geoHash);
+
+        $this->assertSame($expectedNeighbor, $coordinate->getNeighbor($direction));
+    }
+
+    public function geohashesWithZeroPrefixAndExpectedNeighborProvider()
+    {
+        // "0" is a valid geohash character, so the neighbor of a cell on the border of the "0" cell
+        // lies in another parent cell
+        return array(
+            array('0b', Geohash::DIRECTION_EAST, '10'),
+            array('0c', Geohash::DIRECTION_EAST, '11'),
+            array('00', Geohash::DIRECTION_WEST, 'pb'),
+            array('01', Geohash::DIRECTION_WEST, 'pc'),
+        );
+    }
+
     public function geohashesAndExpectedNeighborProvider()
     {
         return array(
