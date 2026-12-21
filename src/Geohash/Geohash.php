@@ -355,7 +355,8 @@ class Geohash implements GeohashInterface
         $type = (strlen($geohash) % 2) ? 'odd' : 'even';
         $base = substr($geohash, 0, strlen($geohash) - 1);
 
-        if (!empty($base) && strpos($this->borders[$direction][$type], $lastChr) !== false) {
+        // not empty(): the base can be "0", which is a valid geohash character
+        if ($base !== '' && strpos($this->borders[$direction][$type], $lastChr) !== false) {
             $base = $this->calculateAdjacent($base, $direction);
         }
 
