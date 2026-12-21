@@ -244,8 +244,11 @@ class Geohash implements GeohashInterface
             throw new InvalidArgumentException('The length should be between 1 and 12.');
         }
 
-        $latitudeInterval  = $this->latitudeInterval;
-        $longitudeInterval = $this->longitudeInterval;
+        // Reset any state from a previous encode()/decode() call so the
+        // same instance can be reused for another coordinate.
+        $this->geohash     = '';
+        $latitudeInterval  = array(-90.0, 90.0);
+        $longitudeInterval = array(-180.0, 180.0);
         $isEven            = true;
         $bit               = 0;
         $charIndex         = 0;
@@ -305,8 +308,10 @@ class Geohash implements GeohashInterface
             $base32DecodeMap[$this->base32Chars[$i]] = $i;
         }
 
-        $latitudeInterval  = $this->latitudeInterval;
-        $longitudeInterval = $this->longitudeInterval;
+        // Reset any state from a previous encode()/decode() call so the
+        // same instance can be reused for another geo hash.
+        $latitudeInterval  = array(-90.0, 90.0);
+        $longitudeInterval = array(-180.0, 180.0);
         $isEven            = true;
 
         $geohashLength = strlen($geohash);

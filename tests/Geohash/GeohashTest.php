@@ -122,6 +122,29 @@ class GeohashTest extends \League\Geotools\Tests\TestCase
         );
     }
 
+    public function testEncodeCanBeCalledTwiceOnTheSameInstance()
+    {
+        $this->assertSame(
+            '7zzzzzzzzzzz',
+            $this->geohash->encode($this->getMockCoordinateReturns(array(0, 0)), 12)->getGeohash()
+        );
+        $this->assertSame(
+            'u0syz21jxy43',
+            $this->geohash->encode($this->getMockCoordinateReturns(array(49, 7)), 12)->getGeohash()
+        );
+    }
+
+    public function testDecodeCanBeCalledTwiceOnTheSameInstance()
+    {
+        $first = $this->geohash->decode('u09tu800gnqw')->getCoordinate();
+        $second = $this->geohash->decode('k4buj')->getCoordinate();
+
+        $this->assertEqualsWithDelta(48.8234055, $first->getLatitude(), 0.1, '');
+        $this->assertEqualsWithDelta(-28.8234055, $second->getLatitude(), 0.1, '');
+        $this->assertEqualsWithDelta(1.3072664, $second->getLongitude(), 0.1, '');
+        $this->assertSame('k4buj', $this->geohash->getGeohash());
+    }
+
     public function testDecodeShouldReturnTheSameGeohashInstance()
     {
         $decoded = $this->geohash->decode('u09tu800gnqw');
