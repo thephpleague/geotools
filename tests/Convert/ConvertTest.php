@@ -81,6 +81,21 @@ class ConvertTest extends \League\Geotools\Tests\TestCase
                 '<p><span>%D°%M′%S″%L</span>, %d°%m′%s″%l</p>',
                 '<p><span>48°49′24″N</span>, 2°18′26″E</p>'
             ),
+            array(
+                '40.3, -8.2',
+                '%D°%M′%S″%L, %d°%m′%s″%l',
+                '40°18′0″N, 8°12′0″W'
+            ),
+            array(
+                '40.99999, -79.0166',
+                '%D°%M′%S″%L, %d°%m′%s″%l',
+                '41°0′0″N, 79°1′0″W'
+            ),
+            array(
+                '51.47794, -0.00005',
+                '%D°%M′%S″%L, %d°%m′%s″%l',
+                '51°28′41″N, 0°0′0″W'
+            ),
         );
     }
 
@@ -134,6 +149,11 @@ class ConvertTest extends \League\Geotools\Tests\TestCase
                 '<p><strong>%P%D %N%L</strong>, %p%d %n%l</p>',
                 '<p><strong>48 49.4N</strong>, 2 18.43333E</p>'
             ),
+            array(
+                '40.99999999, -0.00005',
+                '%D %N%L, %d %n%l',
+                '41 0N, 0 0.003W'
+            ),
         );
     }
 
@@ -168,6 +188,10 @@ class ConvertTest extends \League\Geotools\Tests\TestCase
             array(
                 'N 48° 49.2 E 2° 8.26',
                 'N 48° 49.200 E 2° 8.260'
+            ),
+            array(
+                '40.999999, 2.5',
+                'N 41° 0.000 E 2° 30.000'
             ),
         );
     }

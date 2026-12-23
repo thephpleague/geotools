@@ -41,25 +41,47 @@ class Convert implements ConvertInterface
     }
 
     /**
-     * Parse decimal degrees coordinate to degrees minutes seconds and decimal minutes coordinate.
+     * Parse decimal degrees coordinate to degrees, minutes and seconds.
      *
      * @param string $coordinate The coordinate to parse.
      *
-     * @return array The replace pairs values.
+     * @return array The parsed coordinate.
      */
-    private function parseCoordinate($coordinate)
+    private function parseDegreesMinutesSeconds($coordinate)
     {
-        list($degrees) = explode('.', abs($coordinate));
-        list($minutes) = explode('.', (abs($coordinate) - $degrees) * 60);
+        // Round first, so that 60 seconds are carried over to the minutes and the degrees.
+        $seconds = (int) round(abs($coordinate) * 3600);
+
+        return [
+            'positive' => $coordinate >= 0,
+            'degrees'  => (string) intdiv($seconds, 3600),
+            'minutes'  => (string) (intdiv($seconds, 60) % 60),
+            'seconds'  => (string) ($seconds % 60),
+        ];
+    }
+
+    /**
+     * Parse decimal degrees coordinate to degrees and decimal minutes.
+     *
+     * @param string  $coordinate The coordinate to parse.
+     * @param integer $precision  The number of decimals of the minutes.
+     *
+     * @return array The parsed coordinate.
+     */
+    private function parseDecimalMinutes($coordinate, $precision)
+    {
+        $degrees = floor(abs($coordinate));
+        $minutes = round((abs($coordinate) - $degrees) * 60, $precision, ConvertInterface::DECIMAL_MINUTES_MODE);
+
+        if ($minutes >= 60) {
+            $minutes = 0;
+            ++$degrees;
+        }
 
         return [
             'positive'       => $coordinate >= 0,
             'degrees'        => (string) $degrees,
-            'decimalMinutes' => (string) round((abs($coordinate) - $degrees) * 60,
-                ConvertInterface::DECIMAL_MINUTES_PRECISION,
-                ConvertInterface::DECIMAL_MINUTES_MODE),
-            'minutes'        => (string) $minutes,
-            'seconds'        => (string) round(((abs($coordinate) - $degrees) * 60 - $minutes) * 60),
+            'decimalMinutes' => (string) $minutes,
         ];
     }
 
@@ -68,8 +90,8 @@ class Convert implements ConvertInterface
      */
     public function toDegreesMinutesSeconds($format = ConvertInterface::DEFAULT_DMS_FORMAT)
     {
-        $latitude  = $this->parseCoordinate($this->coordinates->getLatitude());
-        $longitude = $this->parseCoordinate($this->coordinates->getLongitude());
+        $latitude  = $this->parseDegreesMinutesSeconds($this->coordinates->getLatitude());
+        $longitude = $this->parseDegreesMinutesSeconds($this->coordinates->getLongitude());
 
         return strtr($format, [
             ConvertInterface::LATITUDE_SIGN       => $latitude['positive'] ? '' : '-',
@@ -104,8 +126,8 @@ class Convert implements ConvertInterface
      */
     public function toDecimalMinutes($format = ConvertInterface::DEFAULT_DM_FORMAT)
     {
-        $latitude  = $this->parseCoordinate($this->coordinates->getLatitude());
-        $longitude = $this->parseCoordinate($this->coordinates->getLongitude());
+        $latitude  = $this->parseDecimalMinutes($this->coordinates->getLatitude(), ConvertInterface::DECIMAL_MINUTES_PRECISION);
+        $longitude = $this->parseDecimalMinutes($this->coordinates->getLongitude(), ConvertInterface::DECIMAL_MINUTES_PRECISION);
 
         return strtr($format, [
             ConvertInterface::LATITUDE_SIGN             => $latitude['positive'] ? '' : '-',
@@ -138,8 +160,8 @@ class Convert implements ConvertInterface
      */
     public function toDegreeDecimalMinutes($format = ConvertInterface::DEFAULT_DDM_FORMAT)
     {
-        $latitude  = $this->parseCoordinate($this->coordinates->getLatitude());
-        $longitude = $this->parseCoordinate($this->coordinates->getLongitude());
+        $latitude  = $this->parseDecimalMinutes($this->coordinates->getLatitude(), ConvertInterface::DEGREE_DECIMAL_MINUTES_PRECISION);
+        $longitude = $this->parseDecimalMinutes($this->coordinates->getLongitude(), ConvertInterface::DEGREE_DECIMAL_MINUTES_PRECISION);
 
         $decimalPrecisionFormat = sprintf('%%0.%df', ConvertInterface::DEGREE_DECIMAL_MINUTES_PRECISION);
         $latitude['decimalMinutes']  = sprintf($decimalPrecisionFormat, $latitude['decimalMinutes']);
