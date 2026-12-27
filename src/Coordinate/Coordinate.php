@@ -222,11 +222,12 @@ class Coordinate implements CoordinateInterface, \JsonSerializable
         // 40° 26.7717, -79° 56.93172
         if (preg_match('/(\-?[0-9]{1,2})\D+([0-9]{1,2}\.?\d*)[, ] ?(\-?[0-9]{1,3})\D+([0-9]{1,2}\.?\d*)$/i',
             $coordinates, $match)) {
+            // Check the sign itself, because -0 is not lower than 0.
             return array(
-                $match[1] < 0
+                '-' === $match[1][0]
                     ? $match[1] - $match[2] / 60
                     : $match[1] + $match[2] / 60,
-                $match[3] < 0
+                '-' === $match[3][0]
                     ? $match[3] - $match[4] / 60
                     : $match[3] + $match[4] / 60
             );
