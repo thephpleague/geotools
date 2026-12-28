@@ -137,6 +137,16 @@ class DistanceTest extends \League\Geotools\Tests\TestCase
         $this->assertEqualsWithDelta($result['greatCircle']['ft'], $this->distance->in('ft')->greatCircle(), 0.00001, '');
     }
 
+    public function testGreatCircleDistanceBetweenAntipodes()
+    {
+        $ellipsoid = Ellipsoid::createFromName(Ellipsoid::WGS84);
+
+        $this->distance->setFrom($this->getMockCoordinateReturns([44.5, -21.8], $ellipsoid));
+        $this->distance->setTo($this->getMockCoordinateReturns([-44.5, 158.2], $ellipsoid));
+
+        $this->assertEqualsWithDelta(M_PI * $ellipsoid->getA(), $this->distance->greatCircle(), 1);
+    }
+
     /**
      * @dataProvider ellipsoidInstanceAndExpectedResultProvider
      */

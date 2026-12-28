@@ -122,11 +122,9 @@ class Distance implements DistanceInterface
         $latB = deg2rad($this->to->getLatitude());
         $lngB = deg2rad($this->to->getLongitude());
 
-        $degrees = acos(sin($latA) * sin($latB) + cos($latA) * cos($latB) * cos($lngB - $lngA));
-
-        if (is_nan($degrees)) {
-            return 0.0;
-        }
+        // Rounding can put the cosine just outside [-1, 1], where acos() returns NAN.
+        $cosine  = sin($latA) * sin($latB) + cos($latA) * cos($latB) * cos($lngB - $lngA);
+        $degrees = acos(max(-1.0, min(1.0, $cosine)));
 
         return $this->convertToUserUnit($degrees * $this->from->getEllipsoid()->getA());
     }
