@@ -97,7 +97,13 @@ class Distance implements DistanceInterface
         $latB = deg2rad($this->to->getLatitude());
         $lngB = deg2rad($this->to->getLongitude());
 
-        $x = ($lngB - $lngA) * cos(($latA + $latB) / 2);
+        // Take the short way around when the coordinates are on both sides of the antimeridian.
+        $dLng = $lngB - $lngA;
+        if (abs($dLng) > M_PI) {
+            $dLng -= 2 * M_PI * ($dLng <=> 0);
+        }
+
+        $x = $dLng * cos(($latA + $latB) / 2);
         $y = $latB - $latA;
 
         $d = sqrt(($x * $x) + ($y * $y)) * $this->from->getEllipsoid()->getA();

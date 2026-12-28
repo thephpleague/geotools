@@ -11,6 +11,7 @@
 
 namespace League\Geotools\Tests\Distance;
 
+use League\Geotools\Coordinate\Coordinate;
 use League\Geotools\Coordinate\Ellipsoid;
 use League\Geotools\Distance\Distance;
 
@@ -319,6 +320,30 @@ class DistanceTest extends \League\Geotools\Tests\TestCase
         $this->distance->setTo($this->getMockCoordinateReturns($this->coordA, $ellipsoid));
 
         $this->assertSame(0.0, $this->distance->flat());
+    }
+
+    /**
+     * @dataProvider coordinatesAcrossTheAntimeridianProvider
+     */
+    public function testFlatDistanceAcrossTheAntimeridian($from, $to, $expected)
+    {
+        $this->distance->setFrom(new Coordinate($from));
+        $this->distance->setTo(new Coordinate($to));
+        $this->assertEqualsWithDelta($expected, $this->distance->in('km')->flat(), 0.001);
+
+        $this->distance->setFrom(new Coordinate($to));
+        $this->distance->setTo(new Coordinate($from));
+        $this->assertEqualsWithDelta($expected, $this->distance->in('km')->flat(), 0.001);
+    }
+
+    public function coordinatesAcrossTheAntimeridianProvider()
+    {
+        return [
+            // One degree of longitude on the equator, as between 0 and 1
+            'equator'                 => [[0, 179.5], [0, -179.5], 111.319],
+            'Suva (Fiji) to Apia (Samoa)' => [[-18.14, 178.44], [-13.83, -171.76], 1153.287],
+            'same meridian'           => [[0, 180], [0, -180], 0.0],
+        ];
     }
 
     public function testGreatCircleDistanceWithSameCoordinate()
