@@ -94,10 +94,6 @@ class Coordinate implements CoordinateInterface, \JsonSerializable
      */
     public function normalizeLongitude($longitude)
     {
-        if (180 === floor($longitude) % 360) {
-            return '180.0';
-        }
-
         $mod       = fmod($longitude, 360);
         $longitude = $mod < -180 ? $mod + 360 : ($mod > 180 ? $mod - 360 : $mod);
         $longitude = rtrim(sprintf('%.13F', $longitude), 0);

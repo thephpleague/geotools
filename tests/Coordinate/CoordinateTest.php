@@ -260,12 +260,17 @@ class CoordinateTest extends \League\Geotools\Tests\TestCase
             array(-500, '-140.0'),
             array(-360, '0.0'),
             array(-190, '170.0'),
+            array(-180.5, '179.5'),
             array(-180, '-180.0'),
             array('0', '0.0'),
             array(180, '180.0'),
+            array(180.5, '-179.5'),
+            array('180.75', '-179.25'),
             array(190, '-170.0'),
             array(360, '0.0'),
             array(500, '140.0'),
+            array(540, '180.0'),
+            array(540.5, '-179.5'),
         );
     }
 
